@@ -32,6 +32,8 @@ const (
 	screenDemo
 	screenNametag
 	screenQR
+	screenTamachi
+	screenTamachiQR
 	screenCyclone
 )
 
@@ -171,7 +173,7 @@ func run() error {
 				ledRainbow()
 			case screenDemo:
 				ledTwinkle()
-			case screenNametag, screenQR:
+			case screenNametag, screenQR, screenTamachi, screenTamachiQR:
 				ledBreathe()
 			case screenCyclone:
 				ledCyclone()
@@ -278,7 +280,55 @@ func run() error {
 							if err != nil {
 								return err
 							}
+						case 5: // D: tamachi.go 画面へ
+							screen = screenTamachi
+							err := drawFullImage(display, tamachiImg)
+							if err != nil {
+								return err
+							}
 						case 0, 1: // A: バッジ画面へ
+							err := toBadge()
+							if err != nil {
+								return err
+							}
+						}
+
+					case screenTamachi:
+						switch i {
+						case 3: // U: 自分の QR 画面へ戻る
+							screen = screenQR
+							err := drawFullImage(display, qrcodeImg)
+							if err != nil {
+								return err
+							}
+						case 5: // D: tamachi.go QR 画面へ
+							screen = screenTamachiQR
+							err := drawFullImage(display, tamachiQRCodeImg)
+							if err != nil {
+								return err
+							}
+						case 0, 1, 4: // A/L: バッジ画面へ
+							err := toBadge()
+							if err != nil {
+								return err
+							}
+						}
+
+					case screenTamachiQR:
+						switch i {
+						case 3: // U: tamachi.go 画面へ戻る
+							screen = screenTamachi
+							err := drawFullImage(display, tamachiImg)
+							if err != nil {
+								return err
+							}
+						case 5: // D: 名札画面へ戻る
+							screen = screenNametag
+							err := drawFullImage(display, nametagImg)
+							if err != nil {
+								return err
+							}
+						case 0, 1, 4: // A/L: バッジ画面へ
 							err := toBadge()
 							if err != nil {
 								return err

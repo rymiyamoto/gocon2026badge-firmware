@@ -7,14 +7,19 @@ import (
 )
 
 // 名札画面と QR コード画面。画像は PC 側でレンダリングした RGB565(BE) raw を
-// 焼き込む (生成ツールと元 PNG は scratchpad の gen-nametag / firmware 直下の
-// nametag.png, qrcode.png を参照)。
+// 焼き込む。
 
 //go:embed images/nametag.rgb565
 var nametagImg string
 
 //go:embed images/qrcode.rgb565
 var qrcodeImg string
+
+//go:embed images/tamachi.rgb565
+var tamachiImg string
+
+//go:embed images/tamachi_qrcode.rgb565
+var tamachiQRCodeImg string
 
 // drawFullImage は 240x240 の RGB565 raw を全画面に表示する
 func drawFullImage(display st7789.Device, img string) error {
