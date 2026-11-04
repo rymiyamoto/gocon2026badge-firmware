@@ -71,3 +71,36 @@ func ledRainbow() {
 		ledBuffer[i] = toGGRRBBAA(g, r, b, 0xFF)
 	}
 }
+
+// お祭り (屋台・提灯) 風の配色。朱赤 → オレンジ → 黄 → マゼンタ → 紫。
+// 緑・青を絞って白っぽく見えないようにする
+var matsuriColors = [...][3]int{
+	{255, 15, 0},
+	{255, 60, 0},
+	{255, 130, 0},
+	{210, 0, 70},
+	{110, 0, 170},
+}
+
+var matsuriPhase = 0
+
+// ledMatsuri はアニメ画面用。お祭り風の配色がリングをゆっくり回り、
+// 各 LED が少しずつ位相をずらしてほのかに明滅する (一周 ≈ 8 秒)
+func ledMatsuri() {
+	matsuriPhase++
+	n := len(matsuriColors)
+	total := n * 256
+	for i := 0; i < NumLEDs; i++ {
+		pos := (i*total/NumLEDs + matsuriPhase*4) % total
+		seg, frac := pos>>8, pos&255
+		c0, c1 := matsuriColors[seg], matsuriColors[(seg+1)%n]
+
+		// 輝度は 12..24 / 256 (最大 ≈ 24)。LED ごとに揺らす位相をずらす
+		k := 24 * (24 + yOffsets[(matsuriPhase/2+i*3)%len(yOffsets)]) / 32
+		var c [3]uint8
+		for j := range c {
+			c[j] = uint8((c0[j]*(256-frac) + c1[j]*frac) >> 8 * k >> 8)
+		}
+		ledBuffer[i] = toGGRRBBAA(c[1], c[0], c[2], 0xFF)
+	}
+}

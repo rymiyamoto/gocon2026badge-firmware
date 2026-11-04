@@ -30,6 +30,7 @@ const (
 	screenTimetable
 	screenBreakout
 	screenDemo
+	screenAnim
 	screenNametag
 	screenQR
 	screenTamachi
@@ -127,7 +128,7 @@ func run() error {
 	toBadge := func() error {
 		screen = screenBadge
 		initBadgeLEDs() // 他モードの LED 演出で上書きされたパターンを復元
-		// バッジ画面を全面復元 (gopher は続きから動く)
+		// バッジ画面を全面復元
 		return drawImage(display)
 	}
 
@@ -148,14 +149,14 @@ func run() error {
 		if cnt%2 == 0 {
 			var err error
 			switch screen {
-			case screenBadge:
-				err = drawMarquee(display)
 			case screenTimetable:
 				err = updateTimetable(display)
 			case screenBreakout:
 				err = updateBreakout(display)
 			case screenDemo:
 				err = updateDemo(display)
+			case screenAnim:
+				err = updateAnim(display)
 			case screenCyclone:
 				err = updateCyclone(display)
 			}
@@ -173,6 +174,8 @@ func run() error {
 				ledRainbow()
 			case screenDemo:
 				ledTwinkle()
+			case screenAnim:
+				ledMatsuri()
 			case screenNametag, screenQR, screenTamachi, screenTamachiQR:
 				ledBreathe()
 			case screenCyclone:
@@ -181,15 +184,7 @@ func run() error {
 			writeColors(s, ws, ledBuffer[:])
 
 			odd := cnt / 2
-			if odd%2 == 0 {
-				if screen == screenBadge {
-					// 66.7ms 周期で gopher のアニメーションを進めて帯を再描画
-					err := updateGopher(display)
-					if err != nil {
-						return err
-					}
-				}
-			} else {
+			if odd%2 != 0 {
 				// ボタンの物理対応 (実機で確認済み):
 				// 0=A, 1=B, 2=R, 3=U, 4=L, 5=D
 				for i, b := range buttons {
@@ -210,15 +205,16 @@ func run() error {
 					switch screen {
 					case screenBadge:
 						switch i {
-						case 0: // A: タイムテーブル画面へ
-							screen = screenTimetable
-							enterTimetable()
+						case 0: // A: トップは名札固定のため何もしない
 						case 1, 3: // U (B は現行ハードに無い): ブロック崩し画面へ
 							screen = screenBreakout
 							bkInit()
-						case 5: // D: 疑似 3D デモ画面へ
-							screen = screenDemo
-							demoInit()
+						case 5: // D: アニメーション画面へ
+							screen = screenAnim
+							err := animInit(display)
+							if err != nil {
+								return err
+							}
 						case 4: // L: 名札画面へ
 							screen = screenNametag
 							err := drawFullImage(display, nametagImg)
@@ -246,6 +242,13 @@ func run() error {
 							if err != nil {
 								return err
 							}
+						}
+
+					case screenAnim:
+						// どのボタンでもバッジ画面へ戻る
+						err := toBadge()
+						if err != nil {
+							return err
 						}
 
 					case screenCyclone:
@@ -485,11 +488,6 @@ var (
 func initImage() error {
 	raw := pixelBuf.RawBuffer()
 	copy(raw, background565)
-
-	overlayGopher(gopherX, gopherY)
-
-	// 全画面更新にもマーキーの文字を含める (帯領域は背景で上書きされているため)
-	composeMarquee()
 	return nil
 }
 
