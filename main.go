@@ -35,6 +35,8 @@ const (
 	screenQR
 	screenTamachi
 	screenTamachiQR
+	screenTechkadan
+	screenTechkadanQR
 	screenCyclone
 )
 
@@ -176,7 +178,7 @@ func run() error {
 				ledTwinkle()
 			case screenAnim:
 				ledMatsuri()
-			case screenNametag, screenQR, screenTamachi, screenTamachiQR:
+			case screenNametag, screenQR, screenTamachi, screenTamachiQR, screenTechkadan, screenTechkadanQR:
 				ledBreathe()
 			case screenCyclone:
 				ledCyclone()
@@ -322,6 +324,48 @@ func run() error {
 						case 3: // U: tamachi.go 画面へ戻る
 							screen = screenTamachi
 							err := drawFullImage(display, tamachiImg)
+							if err != nil {
+								return err
+							}
+						case 5: // D: tech火団 画面へ
+							screen = screenTechkadan
+							err := drawFullImage(display, techkadanImg)
+							if err != nil {
+								return err
+							}
+						case 0, 1, 4: // A/L: バッジ画面へ
+							err := toBadge()
+							if err != nil {
+								return err
+							}
+						}
+
+					case screenTechkadan:
+						switch i {
+						case 3: // U: tamachi.go QR 画面へ戻る
+							screen = screenTamachiQR
+							err := drawFullImage(display, tamachiQRCodeImg)
+							if err != nil {
+								return err
+							}
+						case 5: // D: tech火団 QR 画面へ
+							screen = screenTechkadanQR
+							err := drawFullImage(display, techkadanQRCodeImg)
+							if err != nil {
+								return err
+							}
+						case 0, 1, 4: // A/L: バッジ画面へ
+							err := toBadge()
+							if err != nil {
+								return err
+							}
+						}
+
+					case screenTechkadanQR:
+						switch i {
+						case 3: // U: tech火団 画面へ戻る
+							screen = screenTechkadan
+							err := drawFullImage(display, techkadanImg)
 							if err != nil {
 								return err
 							}

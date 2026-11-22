@@ -21,6 +21,12 @@ var tamachiImg string
 //go:embed images/tamachi_qrcode.rgb565
 var tamachiQRCodeImg string
 
+//go:embed images/techkadan.rgb565
+var techkadanImg string
+
+//go:embed images/techkadan_qrcode.rgb565
+var techkadanQRCodeImg string
+
 // drawFullImage は 240x240 の RGB565 raw を全画面に表示する
 func drawFullImage(display st7789.Device, img string) error {
 	// 前の DMA 転送が pixelBuf を読んでいる間は書き換えない
