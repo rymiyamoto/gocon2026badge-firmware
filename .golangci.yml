@@ -14,7 +14,7 @@ linters:
     - gocyclo
     - maintidx
     - nestif
-    - depguard # 許可リストなしでは全 import がエラーになるので、依存は go.mod のレビューで見る
+    - depguard # 既定で通るのは標準ライブラリだけで、TinyGo 固有の machine なども許可リストに並べることになる。依存は go.mod のレビューで見る
     - err113 # 呼び出し側が区別しないエラーまで sentinel にさせる（Google Go Style Guide と合わない）
     - exhaustruct # 非推奨（exhaustruct_v5 に置き換え）
     - exhaustruct_v5 # ゼロ値で済むフィールドまで書かせる（ゼロ値を活かすのが Go の流儀）
