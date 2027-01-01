@@ -11,6 +11,9 @@ set -eu
 
 uf2=$1
 bootsel_hint="バッジを外し、BOOTSEL を押しながらつなぎ直して、もう一度実行してください。"
+only_badge="バッジ以外の Raspberry Pi 系の基板を外し、PORT を付けずにもう一度実行してください。"
+# バッジを切り替えたあとだけ入れる
+switched_hint=
 
 die() {
 	echo "$1" >&2
@@ -43,6 +46,8 @@ if [ $# -ge 2 ]; then
 	port=$2
 	# ポートなしとして続けると、BOOTSEL の別の基板に書き込みうる
 	[ -n "$port" ] || die "PORT が空です。PORT=<ポート> で指定するか、指定せずに実行してください。"
+	# つなぎ直したバッジにはシリアルポートがない
+	bootsel_hint="BOOTSEL を押しながらバッジをつなぎ直してください。$only_badge"
 else
 	# パイプでつなぐと tinygo ports の失敗が「ポートなし」に化ける
 	list=$(tinygo ports) || die "tinygo ports が失敗し、ポートを調べられません。PORT=<ポート> で指定してください。"
@@ -53,15 +58,14 @@ else
 	fi
 fi
 
-on_count_error="書き込みは中止しました。"
 bootsel_count
 if [ -n "$port" ] && [ "$count" != error ]; then
 	[ "$count" = 0 ] ||
-		die "$port のほかに BOOTSEL の基板があり、書き込み先を決められません。その基板を外して、もう一度実行してください。"
+		die "$port のほかに BOOTSEL の基板があり、書き込み先を決められません。$only_badge"
 	# TinyGo のファームは 1200 baud で開かれると BOOTSEL に切り替わる。-F は GNU、-f は BSD の stty
 	stty -F "$port" 1200 2>/dev/null || stty -f "$port" 1200 2>/dev/null ||
 		die "$port を 1200 baud で開けません。$bootsel_hint"
-	on_count_error="バッジが BOOTSEL のまま残っていることがあります。原因を直し、PORT を付けずにもう一度実行すれば書き込めます。"
+	switched_hint="バッジが BOOTSEL のまま残っていることがあります。$only_badge"
 	# 切り替わる途中は数えられないことがあるので、error でも待つ
 	tries=20
 	while [ "$tries" -gt 0 ]; do
@@ -75,12 +79,16 @@ fi
 case $count in
 1) ;;
 0) die "BOOTSEL の基板が見つかりません。$bootsel_hint" ;;
-many) die "BOOTSEL の基板が複数あります。バッジ以外を外して、もう一度実行してください。" ;;
+many) die "BOOTSEL の基板が複数あります。${switched_hint:-バッジ以外を外して、もう一度実行してください。}" ;;
 *)
 	printf '%s\n' "$out" >&2
-	die "picotool info が失敗し（終了コード ${status}）、BOOTSEL の基板を数えられません。$on_count_error"
+	die "picotool info が失敗し（終了コード ${status}）、BOOTSEL の基板を数えられません。${switched_hint:-書き込みは中止しました。}"
 	;;
 esac
 
 # このあとに別の基板が BOOTSEL で現れても、picotool は複数台への書き込みを断る
-picotool load -v -x "$uf2"
+picotool load -v -x "$uf2" || {
+	status=$?
+	[ -z "$switched_hint" ] || echo "書き込みに失敗しました。$switched_hint" >&2
+	exit "$status"
+}
