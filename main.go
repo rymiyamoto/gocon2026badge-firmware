@@ -178,6 +178,7 @@ func run() error {
 						case 0: // A: トップは名札固定のため何もしない
 						case 1, 3: // U (B は現行ハードに無い): ブロック崩し画面へ
 							screen = screenBreakout
+							bkWipe = 0 // bkInit は幕の途中でも呼ばれるので、ここで戻す
 							bkInit()
 						case 5: // D: アニメーション画面へ
 							screen = screenAnim
