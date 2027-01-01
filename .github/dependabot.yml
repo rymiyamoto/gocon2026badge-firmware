@@ -1,0 +1,21 @@
+# actions を上げる PR では actions.lock も再生成されるので、通常の更新は GitHub Actions だけを見る。ほかは renovate.json。
+# gomod は、脆弱性の修正の PR にも接頭辞を付けるために置き、通常の更新は open-pull-requests-limit: 0 で止める
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: chore

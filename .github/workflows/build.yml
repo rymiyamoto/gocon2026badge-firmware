@@ -1,0 +1,37 @@
+name: Build
+
+# main の必須チェック。paths で絞ると、動かなかった PR が待ちのまま止まる
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  firmware:
+    name: Build firmware
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # go.mod の go 行が新しくても、mise.lock と違うバージョンの Go を取りに行かせない
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh .github/scripts/mise-install.sh
+      - run: go version
+      - run: tinygo version
+      - run: make build
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: gocon2026badge
+          path: out/gocon2026badge.uf2
+          if-no-files-found: error
