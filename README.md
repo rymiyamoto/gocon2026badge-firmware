@@ -18,15 +18,15 @@ mise x -- make build
 
 ## 書き込み
 
-バッジの BOOTSEL ボタンを押しながら PC につなぎ、`RPI-RP2` というドライブが現れたら実行する。
+バッジの BOOTSEL ボタンを押しながら PC につなぎ、ビルドして [picotool](https://github.com/raspberrypi/picotool) で書き込む。
 
 ```sh
-make flash
+mise x -- make flash
 ```
 
-ビルドしてから書き込む。ドライブが見つからないと、20 秒ほど待ってから `unable to locate any volume: [RPI-RP2]` で失敗する。
+書き込み先を 1 台に決められないと中止するので、ほかの Raspberry Pi 系の基板（Pico など）は外しておく。
 
-手で書き込むなら、`make build` でできた `out/gocon2026badge.uf2` をこのドライブにコピーする。
+手で書き込むなら、BOOTSEL で現れる `RPI-RP2` ドライブに `out/gocon2026badge.uf2` をコピーする。
 
 ## 画像の作り直し
 
