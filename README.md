@@ -58,4 +58,10 @@ python3 tools/video2anim.py INPUT.mp4 images/anim.bin
 
 ## ライセンス
 
-[LICENSE.txt](LICENSE.txt)
+コードは MIT License（[LICENSE.txt](LICENSE.txt)）。画像とアニメーションは MIT の対象とは限らない。
+
+Go の Gopher は [Renee French](http://reneefrench.blogspot.com) が作ったキャラクターで、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) で[公開されている](https://go.dev/brand)。次の素材は Gopher を描いたもの。
+
+- `images.go` の `gopher565`
+- `images/gocon2026.rgb565`
+- `tamachi.png` と `images/tamachi.rgb565`
