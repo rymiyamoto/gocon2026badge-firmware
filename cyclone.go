@@ -9,6 +9,7 @@ import (
 	"tinygo.org/x/drivers/st7789"
 	"tinygo.org/x/tinyfont"
 	"tinygo.org/x/tinyfont/freesans"
+	"tinygo.org/x/tinyfont/shnm"
 )
 
 // サイクロン風「光を止めろ」。16 連 LED リングが主役のタイミングゲーム。
@@ -53,6 +54,8 @@ var (
 	cyFrame    int
 	cyColors   [16][3]uint8 // 今フレームのリング色 (LED と画面ミラーで共有)
 )
+
+var cyFont = &shnm.Shnmk12
 
 var cyBtnA = machine.GPIO3 // 判定はポーリングより細かく毎フレーム直接読む
 
@@ -302,17 +305,17 @@ func cyRender(raw []uint8) {
 	if cyJudgeT > 0 {
 		switch cyJudge {
 		case cyJPerfect:
-			tinyfont.WriteLine(d, ttFont, 96, 165, "PERFECT!", color.RGBA{R: 0xFF, G: 0xD8, B: 0x30, A: 0xFF})
+			tinyfont.WriteLine(d, cyFont, 96, 165, "PERFECT!", color.RGBA{R: 0xFF, G: 0xD8, B: 0x30, A: 0xFF})
 		case cyJGood:
-			tinyfont.WriteLine(d, ttFont, 105, 165, "GOOD", color.RGBA{R: 0x00, G: 0xAD, B: 0xD8, A: 0xFF})
+			tinyfont.WriteLine(d, cyFont, 105, 165, "GOOD", color.RGBA{R: 0x00, G: 0xAD, B: 0xD8, A: 0xFF})
 		case cyJMiss:
-			tinyfont.WriteLine(d, ttFont, 105, 165, "MISS", color.RGBA{R: 0xFF, G: 0x40, B: 0x40, A: 0xFF})
+			tinyfont.WriteLine(d, cyFont, 105, 165, "MISS", color.RGBA{R: 0xFF, G: 0x40, B: 0x40, A: 0xFF})
 		}
 	}
 	// コンボ
 	if cyCombo >= 2 {
 		cs := strconv.Itoa(cyCombo) + " COMBO"
-		tinyfont.WriteLine(d, ttFont, int16(120-len(cs)*3), 90, cs, white)
+		tinyfont.WriteLine(d, cyFont, int16(120-len(cs)*3), 90, cs, white)
 	}
 
 	// ライフ (左上) と HI (右上)
@@ -320,12 +323,12 @@ func cyRender(raw []uint8) {
 		cyFill(raw, 8+i*12, 8, 8, 8, pixel.NewColor[pixel.RGB565BE](0xE0, 0x40, 0x60))
 	}
 	hi := "HI:" + strconv.Itoa(cyBest)
-	tinyfont.WriteLine(d, ttFont, int16(232-len(hi)*6), 15, hi, white)
+	tinyfont.WriteLine(d, cyFont, int16(232-len(hi)*6), 15, hi, white)
 
 	if cyOver {
 		cyFill(raw, 30, 180, 180, 40, bg)
-		tinyfont.WriteLine(d, ttFont, 93, 196, "GAME OVER", white)
-		tinyfont.WriteLine(d, ttFont, 81, 212, "A:リトライ", white)
+		tinyfont.WriteLine(d, cyFont, 93, 196, "GAME OVER", white)
+		tinyfont.WriteLine(d, cyFont, 81, 212, "A:リトライ", white)
 	}
 }
 

@@ -27,9 +27,7 @@ type screenMode int
 
 const (
 	screenBadge screenMode = iota
-	screenTimetable
 	screenBreakout
-	screenDemo
 	screenAnim
 	screenNametag
 	screenQR
@@ -124,7 +122,6 @@ func run() error {
 	btnLabels := [6]string{"A", "B", "R", "U", "L", "D"}
 	// U/D はこの回数 (66.7ms x 6 ≈ 400ms) 以上の長押しでオートリピート
 	const btnRepeatDelay = 6
-	ttIdle := 0 // タイムテーブル画面の無操作ティック数
 
 	// バッジ画面へ戻る
 	toBadge := func() error {
@@ -137,26 +134,11 @@ func run() error {
 	for {
 		<-ticker
 
-		// タイムテーブル画面は無操作 1 分でバッジ画面へ戻る
-		if screen == screenTimetable {
-			ttIdle++
-			if ttIdle >= 60*60 {
-				err := toBadge()
-				if err != nil {
-					return err
-				}
-			}
-		}
-
 		if cnt%2 == 0 {
 			var err error
 			switch screen {
-			case screenTimetable:
-				err = updateTimetable(display)
 			case screenBreakout:
 				err = updateBreakout(display)
-			case screenDemo:
-				err = updateDemo(display)
 			case screenAnim:
 				err = updateAnim(display)
 			case screenCyclone:
@@ -170,12 +152,8 @@ func run() error {
 			switch screen {
 			case screenBadge:
 				rotate(true) // 2 色コメットの回転
-			case screenTimetable:
-				ledBreathe()
 			case screenBreakout:
 				ledRainbow()
-			case screenDemo:
-				ledTwinkle()
 			case screenAnim:
 				ledMatsuri()
 			case screenNametag, screenQR, screenTamachi, screenTamachiQR, screenTechkadan, screenTechkadanQR:
@@ -192,7 +170,6 @@ func run() error {
 				for i, b := range buttons {
 					if !b.Get() {
 						btnHold[i]++
-						ttIdle = 0
 					} else {
 						btnHold[i] = 0
 						continue
@@ -232,14 +209,6 @@ func run() error {
 
 					case screenBreakout:
 						if i == 0 || i == 1 || i == 3 { // A/U: バッジ画面へ
-							err := toBadge()
-							if err != nil {
-								return err
-							}
-						}
-
-					case screenDemo:
-						if i == 0 || i == 1 || i == 5 { // A/D: バッジ画面へ
 							err := toBadge()
 							if err != nil {
 								return err
@@ -380,36 +349,6 @@ func run() error {
 							if err != nil {
 								return err
 							}
-						}
-
-					case screenTimetable:
-						switch i {
-						case 0: // A: 詳細 <-> リスト (戻るタイル上ではバッジ画面へ)
-							if ttOnBack() {
-								err := toBadge()
-								if err != nil {
-									return err
-								}
-							} else {
-								ttSelect()
-							}
-						case 1: // B: 詳細ならリストへ、リストならバッジ画面へ
-							if ttDetail {
-								ttSelect()
-							} else {
-								err := toBadge()
-								if err != nil {
-									return err
-								}
-							}
-						case 2: // R: 次のトラック
-							ttSwitchTrack(+1)
-						case 3: // U: カーソル上 / 詳細スクロール
-							ttUp()
-						case 4: // L: 前のトラック
-							ttSwitchTrack(-1)
-						case 5: // D: カーソル下 / 詳細スクロール
-							ttDown()
 						}
 					}
 				}
