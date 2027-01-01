@@ -58,8 +58,8 @@ func animRender() {
 	raw := pixelBuf.RawBuffer()
 	x0 := (240 - animW*2) / 2
 	y0 := (240 - animH*2) / 2
-	for y := 0; y < animH; y++ {
-		for x := 0; x < animW; x++ {
+	for y := range animH {
+		for x := range animW {
 			c := animPal[animIdx[y*animW+x]]
 			o := ((y0+y*2)*240 + x0 + x*2) * 2
 			raw[o], raw[o+1] = c[0], c[1]

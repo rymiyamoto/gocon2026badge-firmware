@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"image/color"
 	"machine"
 	"time"
@@ -38,7 +37,7 @@ const (
 	screenCyclone
 )
 
-func writeColors(s pio.StateMachine, ws *piolib.WS2812B, colors []uint32) {
+func writeColors(ws *piolib.WS2812B, colors []uint32) {
 	// LED の更新に失敗しても、画面とボタンは動かし続ける
 	err := ws.WriteRaw(colors)
 	if err != nil {
@@ -106,7 +105,7 @@ func run() error {
 	}
 
 	wsPin := machine.GPIO9
-	//wsPin := machine.GPIO16
+	// wsPin := machine.GPIO16
 	s, _ := pio.PIO0.ClaimStateMachine()
 	ws, _ := piolib.NewWS2812B(s, wsPin)
 	err = ws.EnableDMA(true)
@@ -117,7 +116,7 @@ func run() error {
 	for i := range wsLeds {
 		wsLeds[i] = black
 	}
-	writeColors(s, ws, wsLeds[:])
+	writeColors(ws, wsLeds[:])
 
 	initBadgeLEDs()
 
@@ -127,7 +126,6 @@ func run() error {
 	cnt := 0
 	screen := screenBadge
 	var btnHeld [6]bool // 前回のポーリングで押されていたか
-	btnLabels := [6]string{"A", "B", "R", "U", "L", "D"}
 
 	// バッジ画面へ戻る
 	toBadge := func() error {
@@ -149,6 +147,8 @@ func run() error {
 				err = updateAnim(display)
 			case screenCyclone:
 				err = updateCyclone(display)
+			case screenBadge, screenNametag, screenQR, screenTamachi, screenTamachiQR, screenTechkadan, screenTechkadanQR:
+				// 静止画なので、画面を切り替えたときにしか描かない
 			}
 			if err != nil {
 				return err
@@ -167,7 +167,7 @@ func run() error {
 			case screenCyclone:
 				ledCyclone()
 			}
-			writeColors(s, ws, ledBuffer[:])
+			writeColors(ws, ledBuffer[:])
 
 			odd := cnt / 2
 			if odd%2 != 0 {
@@ -206,8 +206,6 @@ func run() error {
 						case 2: // R: サイクロンゲームへ
 							screen = screenCyclone
 							cycloneInit()
-						default:
-							fmt.Printf("btn%s pressed\n", btnLabels[i])
 						}
 
 					case screenBreakout:

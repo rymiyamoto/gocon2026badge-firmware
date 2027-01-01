@@ -59,7 +59,7 @@ func ledCyclone() {
 // 球の数が増えるほど回転が速くなる
 func ledRainbow() {
 	ledPhase = (ledPhase + 2 + bkNumBall/15) % 360
-	for i := 0; i < NumLEDs; i++ {
+	for i := range NumLEDs {
 		h := (ledPhase + i*360/NumLEDs) % 360
 		r, g, b := hsvToRGB(h, 255, 20)
 		ledBuffer[i] = toGGRRBBAA(g, r, b, 0xFF)
@@ -84,7 +84,7 @@ func ledMatsuri() {
 	matsuriPhase++
 	n := len(matsuriColors)
 	total := n * 256
-	for i := 0; i < NumLEDs; i++ {
+	for i := range NumLEDs {
 		pos := (i*total/NumLEDs + matsuriPhase*4) % total
 		seg, frac := pos>>8, pos&255
 		c0, c1 := matsuriColors[seg], matsuriColors[(seg+1)%n]

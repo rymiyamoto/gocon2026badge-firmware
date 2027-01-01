@@ -234,10 +234,7 @@ func cyComputeColors() {
 		cyColors[(cyPos-t+16)%16] = [3]uint8{v, v, v + 0x08}
 	}
 	// ターゲット (猶予が残り少ないと点滅)
-	show := true
-	if cySteps > cyDeadline-16 && (cyFrame/3)&1 == 0 {
-		show = false
-	}
+	show := cySteps <= cyDeadline-16 || (cyFrame/3)&1 != 0
 	if show {
 		cyColors[cyTarget] = [3]uint8{0x00, 0xAD, 0xD8}
 	}
@@ -269,7 +266,7 @@ func cyFill(raw []uint8, x0, y0, w, h int, c pixel.RGB565BE) {
 	}
 	l, hh := byte(c), byte(c>>8)
 	base := y0*480 + x0*2
-	for x := 0; x < w; x++ {
+	for x := range w {
 		raw[base+x*2], raw[base+x*2+1] = l, hh
 	}
 	for y := 1; y < h; y++ {
@@ -304,7 +301,7 @@ func cyRender(raw []uint8) {
 	cyFill(raw, 0, 0, 240, 240, bg)
 
 	// リングのミラー表示 (LED と同じ色)
-	for i := 0; i < 16; i++ {
+	for i := range 16 {
 		c := cyColors[i]
 		col := pixel.NewColor[pixel.RGB565BE](c[0], c[1], c[2])
 		size := 10
@@ -340,7 +337,7 @@ func cyRender(raw []uint8) {
 	}
 
 	// ライフ (左上) と HI (右上)
-	for i := 0; i < cyLives; i++ {
+	for i := range cyLives {
 		cyFill(raw, 8+i*12, 8, 8, 8, pixel.NewColor[pixel.RGB565BE](0xE0, 0x40, 0x60))
 	}
 	hi := "HI:" + strconv.Itoa(cyBest)
