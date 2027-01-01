@@ -45,7 +45,9 @@ esac
 EOF
 cat >"$work/bin/tinygo" <<'EOF'
 echo "Port                 ID        Boards"
-echo "/dev/other           1234:0001"
+# VID の照合が行頭と : で区切られていないと拾ってしまう ID
+echo "/dev/other1          1234:2E8A"
+echo "/dev/other2          12E8A:0001"
 case $PORTS in
 fail) exit 1 ;;
 0) ;;
