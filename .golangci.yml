@@ -74,3 +74,6 @@ formatters:
     goimports:
       local-prefixes:
         - github.com/rymiyamoto/gocon2026badge-firmware
+  exclusions:
+    paths:
+      - ^out/ # ドライバーは中身のハッシュを名前にして .go を書き出すので、整形すると名前と合わなくなる
