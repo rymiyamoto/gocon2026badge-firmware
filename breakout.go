@@ -81,7 +81,7 @@ var (
 )
 
 // 軽量な擬似乱数 (xorshift32)。初回にハードウェア乱数でシードする
-var bkRand uint32 = 0
+var bkRand uint32
 
 func bkRnd() uint32 {
 	if bkRand == 0 {
@@ -123,8 +123,8 @@ func bkJitter(v *int) {
 // bkInit は初期マップを作る (マップは固定、球の初速だけ乱数で揺らす)
 func bkInit() {
 	bkBlocks = 0
-	for y := 0; y < bkGrid; y++ {
-		for x := 0; x < bkGrid; x++ {
+	for y := range bkGrid {
+		for x := range bkGrid {
 			bkField[y][x] = bkBlock
 			bkBlocks++
 		}
@@ -210,10 +210,7 @@ func bkMultiball(cx, cy, px, py int) {
 		}
 		break
 	}
-	target := bkNumBall + bkBallsPerItem
-	if target > bkMaxBalls {
-		target = bkMaxBalls
-	}
+	target := min(bkNumBall+bkBallsPerItem, bkMaxBalls)
 	i := int(bkRnd() % uint32(len(bkDirs))) // 放射方向の開始位置をランダムに
 	for bkNumBall < target {
 		d := bkDirs[i%len(bkDirs)]
@@ -262,7 +259,7 @@ func bkStep() {
 	}
 	const lo = bkUnit / 2
 	const hi = bkFieldMax - bkUnit/2
-	for i := 0; i < bkNumBall; i++ {
+	for i := 0; i < bkNumBall; i++ { //nolint:intrange // ループの中で増えた球も、同じフレームで動かす
 		b := &bkBalls[i]
 
 		// 1 サブステップの移動量が 1 マス (48) 未満になるよう分割し、
@@ -278,7 +275,7 @@ func bkStep() {
 		}
 		n := m/bkUnit + 1
 
-		for s := 0; s < n; s++ {
+		for range n {
 			nx := b.x + b.vx/n
 			if nx < lo || nx > hi {
 				b.vx = -b.vx
@@ -313,10 +310,10 @@ func bkRender() {
 		itemCol = bkColItem2
 	}
 
-	for cy := 0; cy < bkGrid; cy++ {
+	for cy := range bkGrid {
 		base := cy * bkCellPx * 480
 		band := bkBandColors[cy/10]
-		for cx := 0; cx < bkGrid; cx++ {
+		for cx := range bkGrid {
 			var c pixel.RGB565BE
 			switch bkField[cy][cx] {
 			case bkBlock:
@@ -339,7 +336,7 @@ func bkRender() {
 
 	// 球 (3x3px の白)
 	l, h := byte(bkColBall), byte(bkColBall>>8)
-	for i := 0; i < bkNumBall; i++ {
+	for i := range bkNumBall {
 		px := bkBalls[i].x/16 - 1
 		py := bkBalls[i].y/16 - 1
 		if px < 0 {
@@ -354,7 +351,7 @@ func bkRender() {
 		if py > 237 {
 			py = 237
 		}
-		for r := 0; r < 3; r++ {
+		for r := range 3 {
 			o := (py+r)*480 + px*2
 			raw[o], raw[o+1] = l, h
 			raw[o+2], raw[o+3] = l, h
@@ -387,16 +384,10 @@ func bkRender() {
 			fillRows(top, bottom, bkColCurtain)
 			// 動いている側の縁 4px を Go ブルーで
 			if edgeAtBottom {
-				e0 := bottom - 4
-				if e0 < top {
-					e0 = top
-				}
+				e0 := max(bottom-4, top)
 				fillRows(e0, bottom, bkColEdge)
 			} else {
-				e1 := top + 4
-				if e1 > bottom {
-					e1 = bottom
-				}
+				e1 := min(top+4, bottom)
 				fillRows(top, e1, bkColEdge)
 			}
 		}

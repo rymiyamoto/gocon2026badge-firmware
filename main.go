@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"image/color"
 	"machine"
 	"time"
@@ -16,7 +15,7 @@ import (
 
 func main() {
 	err := run()
-	for err != nil {
+	for {
 		println(err)
 		time.Sleep(1 * time.Second)
 	}
@@ -38,8 +37,12 @@ const (
 	screenCyclone
 )
 
-func writeColors(s pio.StateMachine, ws *piolib.WS2812B, colors []uint32) {
-	ws.WriteRaw(colors)
+func writeColors(ws *piolib.WS2812B, colors []uint32) {
+	// LED の更新に失敗しても、画面とボタンは動かし続ける
+	err := ws.WriteRaw(colors)
+	if err != nil {
+		println("write leds:", err.Error())
+	}
 }
 
 const (
@@ -47,14 +50,18 @@ const (
 	black = 0x000000FF
 )
 
+// 戻るのはエラーのときだけ
 func run() error {
-	machine.SPI1.Configure(machine.SPIConfig{
+	err := machine.SPI1.Configure(machine.SPIConfig{
 		Frequency: 64000000,
 		Mode:      0,
 		SCK:       machine.GPIO10,
 		SDO:       machine.GPIO11,
 		SDI:       machine.GPIO12, // 一旦ダミーで設定する
 	})
+	if err != nil {
+		return err
+	}
 
 	// CS はラッパーが転送単位で制御する (非同期 DMA 転送中は Low を保持する必要が
 	// あるため、ドライバには NoPin を渡す)
@@ -72,12 +79,15 @@ func run() error {
 
 	// Clear the screen to white
 	display.FillScreen(color.RGBA{0x00, 0x00, 0x00, 0xFF})
-	display.SetRotation(st7789.ROTATION_90)
+	err = display.SetRotation(st7789.ROTATION_90)
+	if err != nil {
+		return err
+	}
 
 	tinyfont.WriteLine(&display, &freesans.Bold12pt7b, 00, 50, "Hello", color.RGBA{R: 255, G: 255, B: 0, A: 255})
 	tinyfont.WriteLine(&display, &freesans.Bold12pt7b, 00, 80, "Gophers!", color.RGBA{R: 255, G: 0, B: 255, A: 255})
 
-	err := drawImage(display)
+	err = drawImage(display)
 	if err != nil {
 		return err
 	}
@@ -95,7 +105,7 @@ func run() error {
 	}
 
 	wsPin := machine.GPIO9
-	//wsPin := machine.GPIO16
+	// wsPin := machine.GPIO16
 	s, _ := pio.PIO0.ClaimStateMachine()
 	ws, _ := piolib.NewWS2812B(s, wsPin)
 	err = ws.EnableDMA(true)
@@ -106,7 +116,7 @@ func run() error {
 	for i := range wsLeds {
 		wsLeds[i] = black
 	}
-	writeColors(s, ws, wsLeds[:])
+	writeColors(ws, wsLeds[:])
 
 	initBadgeLEDs()
 
@@ -116,7 +126,6 @@ func run() error {
 	cnt := 0
 	screen := screenBadge
 	var btnHeld [6]bool // 前回のポーリングで押されていたか
-	btnLabels := [6]string{"A", "B", "R", "U", "L", "D"}
 
 	// バッジ画面へ戻る
 	toBadge := func() error {
@@ -138,6 +147,8 @@ func run() error {
 				err = updateAnim(display)
 			case screenCyclone:
 				err = updateCyclone(display)
+			case screenBadge, screenNametag, screenQR, screenTamachi, screenTamachiQR, screenTechkadan, screenTechkadanQR:
+				// 静止画なので、画面を切り替えたときにしか描かない
 			}
 			if err != nil {
 				return err
@@ -156,7 +167,7 @@ func run() error {
 			case screenCyclone:
 				ledCyclone()
 			}
-			writeColors(s, ws, ledBuffer[:])
+			writeColors(ws, ledBuffer[:])
 
 			odd := cnt / 2
 			if odd%2 != 0 {
@@ -195,8 +206,6 @@ func run() error {
 						case 2: // R: サイクロンゲームへ
 							screen = screenCyclone
 							cycloneInit()
-						default:
-							fmt.Printf("btn%s pressed\n", btnLabels[i])
 						}
 
 					case screenBreakout:
@@ -349,8 +358,6 @@ func run() error {
 
 		cnt++
 	}
-
-	return nil
 }
 
 func rotate(right bool) [NumLEDs]uint32 {
@@ -432,6 +439,5 @@ func drawImage(display st7789.Device) error {
 	}
 
 	// DrawBitmap 内の最後のフレーム転送は DMA にキックして即座に戻る
-	display.DrawBitmap(0, 0, pixelBuf)
-	return nil
+	return display.DrawBitmap(0, 0, pixelBuf)
 }

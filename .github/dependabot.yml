@@ -11,7 +11,9 @@ updates:
     commit-message:
       prefix: ci
   - package-ecosystem: gomod
-    directory: /
+    directories:
+      - /
+      - /tools/tinygo-packages-driver
     schedule:
       interval: weekly
     cooldown:

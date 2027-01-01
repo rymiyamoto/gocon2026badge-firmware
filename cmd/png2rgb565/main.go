@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"flag"
 	"fmt"
 	"image"
@@ -18,14 +19,13 @@ func main() {
 		os.Exit(2)
 	}
 
-	input, err := os.Open(*in)
+	input, err := os.ReadFile(*in)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "open input: %v\n", err)
 		os.Exit(1)
 	}
-	defer input.Close()
 
-	img, err := png.Decode(input)
+	img, err := png.Decode(bytes.NewReader(input))
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "decode png: %v\n", err)
 		os.Exit(1)

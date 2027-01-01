@@ -1,4 +1,8 @@
-.PHONY: build flash nametag image
+.PHONY: build flash nametag image lint fmt fmt-check
+
+# machine などは普通の Go ではコンパイルできないので、golangci-lint にはこのドライバーで型情報を渡す
+DRIVER_MOD := tools/tinygo-packages-driver
+DRIVER     := out/tools/tinygo-packages-driver
 
 # 値の ' と $ を、シェルと make に解釈させずに渡す
 shquote = '$(subst ','\'',$(value $(1)))'
@@ -16,6 +20,28 @@ nametag:
 
 image:
 	go run ./cmd/png2rgb565 -in $(call shquote,IN) -out $(call shquote,OUT)
+
+# cmd のほかは、足したパッケージが漏れないよう .go のあるディレクトリをすべて TinyGo 向けとして見る。
+# ./... は、ドライバーが out に書き出す .go まで拾うので使えない
+lint: $(DRIVER)
+	@files=$$(git -c core.quotePath=false ls-files -co --exclude-per-directory=.gitignore -- '*.go' ':!cmd/') && \
+	[ -n "$$files" ] && \
+	dirs=$$(printf '%s\n' "$$files" | awk '{ sub("/?[^/]*$$", ""); if (!seen[$$0]++) print "./" $$0 }') || \
+	{ echo '検査する .go の一覧が取れないか、1 つもない' >&2; exit 1; }; \
+	set -x; GOPACKAGESDRIVER='$(CURDIR)/$(DRIVER)' TINYGO_TARGET=./waveshare-rp2040-zero-2m.json \
+		TINYGO_PACKAGES_DRIVER_CACHE='$(CURDIR)/out/cache/tinygo-packages-driver' golangci-lint run $$dirs
+	golangci-lint run ./cmd/...
+
+fmt:
+	golangci-lint fmt
+
+fmt-check:
+	golangci-lint fmt --diff
+
+# 古い Go で作ったドライバーは、新しい Go の標準ライブラリを構文解析できないことがある。
+# Go の版は mise.toml と mise.lock で決まるので、変わったら作り直す
+$(DRIVER): $(DRIVER_MOD)/go.mod $(DRIVER_MOD)/go.sum mise.toml mise.lock
+	GOBIN='$(CURDIR)/$(@D)' go -C $(DRIVER_MOD) install github.com/tamachi-go/tinygo-packages-driver
 
 .PHONY: actionlint zizmor shellcheck sh-fmt-check
 
