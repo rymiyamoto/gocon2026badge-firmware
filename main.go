@@ -44,9 +44,6 @@ func writeColors(s pio.StateMachine, ws *piolib.WS2812B, colors []uint32) {
 
 const (
 	white = 0x0F0F0FFF
-	red   = 0x000F00FF
-	green = 0x0F0000FF
-	blue  = 0x00000FFF
 	black = 0x000000FF
 )
 
@@ -165,11 +162,13 @@ func run() error {
 			if odd%2 != 0 {
 				// ボタンの物理対応 (実機で確認済み):
 				// 0=A, 1=B, 2=R, 3=U, 4=L, 5=D
+				prevScreen := screen
 				for i, b := range buttons {
 					pressed := !b.Get()
 					fire := pressed && !btnHeld[i]
 					btnHeld[i] = pressed
-					if !fire {
+					// 画面が変わったら、同時に押された残りのボタンを次の画面の操作にしない
+					if !fire || screen != prevScreen {
 						continue
 					}
 
@@ -179,6 +178,7 @@ func run() error {
 						case 0: // A: トップは名札固定のため何もしない
 						case 1, 3: // U (B は現行ハードに無い): ブロック崩し画面へ
 							screen = screenBreakout
+							bkWipe = 0 // bkInit は幕の途中でも呼ばれるので、ここで戻す
 							bkInit()
 						case 5: // D: アニメーション画面へ
 							screen = screenAnim
@@ -408,51 +408,6 @@ func hsvToRGB(h int, s, v uint8) (r, g, b uint8) {
 	default:
 		return v, p, q
 	}
-}
-
-func UpdateRainbowChase(step int) [NumLEDs]uint32 {
-	for i := 0; i < NumLEDs; i++ {
-		// 位置と時間(step)を組み合わせて色相を決定
-		hue := (i*360/NumLEDs + step*5) % 360
-		r, g, b := hsvToRGB(hue, 255, 255)
-
-		// アルファ（輝度）はマックスの0xFF
-		ledBuffer[i] = toGGRRBBAA(g, r, b, 0xFF)
-	}
-	return ledBuffer
-}
-
-func UpdateMeteor(step int) [NumLEDs]uint32 {
-	// 彗星の現在の先頭位置
-	meteorPos := step % NumLEDs
-
-	// 基本の彗星の色（例：クールなアクアブルー）
-	baseR, baseG, baseB := uint8(0), uint8(200), uint8(255)
-
-	for i := 0; i < NumLEDs; i++ {
-		// 先頭位置からの距離（逆方向の残像を計算）
-		diff := (meteorPos - i + NumLEDs) % NumLEDs
-
-		var fade float64
-		if diff == 0 {
-			fade = 1.0 // 先頭は一番明るい
-		} else if diff < 6 {
-			// 後ろの5個まで残像を残す
-			fade = 1.0 - (float64(diff) * 0.18)
-		} else {
-			fade = 0.0 // それ以降は消灯
-		}
-
-		r := uint8(float64(baseR) * fade)
-		g := uint8(float64(baseG) * fade)
-		b := uint8(float64(baseB) * fade)
-
-		// 残像の減衰に合わせてアルファも絞ると綺麗です
-		a := uint8(255 * fade)
-
-		ledBuffer[i] = toGGRRBBAA(g, r, b, a)
-	}
-	return ledBuffer
 }
 
 var (

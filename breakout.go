@@ -12,10 +12,10 @@ import (
 // 下部のスポーン部屋から通路を通って中央のアイテムに球が届くと
 // 球が一気に bkMaxBalls 個へ増殖する。
 const (
-	bkGrid     = 80
-	bkCellPx   = 3
-	bkUnit     = bkCellPx * 16 // 1 マスの内部座標 (1/16px 固定小数)
-	bkFieldMax = bkGrid * bkUnit
+	bkGrid         = 80
+	bkCellPx       = 3
+	bkUnit         = bkCellPx * 16 // 1 マスの内部座標 (1/16px 固定小数)
+	bkFieldMax     = bkGrid * bkUnit
 	bkMaxBalls     = 150 // 全アイテム取得時の最大球数
 	bkBallsPerItem = 30  // アイテム 1 つで増える球数
 	bkResetAt      = 200 // 残りブロックがこの数以下になったらリセットへ (終盤の間延び防止)

@@ -277,6 +277,27 @@ func cyFill(raw []uint8, x0, y0, w, h int, c pixel.RGB565BE) {
 	}
 }
 
+// imageDisplayer は tinyfont から pixel.Image へ描き込むためのアダプタ。
+// 範囲外の描画は無視するので、はみ出す文字のクリッピングを兼ねる。
+type imageDisplayer struct {
+	img pixel.Image[pixel.RGB565BE]
+}
+
+func (d *imageDisplayer) Size() (int16, int16) {
+	w, h := d.img.Size()
+	return int16(w), int16(h)
+}
+
+func (d *imageDisplayer) SetPixel(x, y int16, c color.RGBA) {
+	w, h := d.img.Size()
+	if x < 0 || y < 0 || int(x) >= w || int(y) >= h {
+		return
+	}
+	d.img.Set(int(x), int(y), pixel.NewColor[pixel.RGB565BE](c.R, c.G, c.B))
+}
+
+func (d *imageDisplayer) Display() error { return nil }
+
 func cyRender(raw []uint8) {
 	// 背景
 	bg := pixel.NewColor[pixel.RGB565BE](0x04, 0x06, 0x10)
