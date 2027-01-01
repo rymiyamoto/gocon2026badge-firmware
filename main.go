@@ -162,11 +162,13 @@ func run() error {
 			if odd%2 != 0 {
 				// ボタンの物理対応 (実機で確認済み):
 				// 0=A, 1=B, 2=R, 3=U, 4=L, 5=D
+				prevScreen := screen
 				for i, b := range buttons {
 					pressed := !b.Get()
 					fire := pressed && !btnHeld[i]
 					btnHeld[i] = pressed
-					if !fire {
+					// 画面が変わったら、同時に押された残りのボタンを次の画面の操作にしない
+					if !fire || screen != prevScreen {
 						continue
 					}
 
