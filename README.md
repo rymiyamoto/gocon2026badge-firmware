@@ -6,7 +6,7 @@ Go Conference 2026 バッジ（RP2040、240x240 の ST7789 液晶、WS2812B の 
 
 ## ビルド
 
-[mise](https://mise.jdx.dev/) で、ビルドを確かめている版の Go と [TinyGo](https://tinygo.org/)、書き込みに使う [picotool](https://github.com/raspberrypi/picotool) が入る。対応しているのは Apple Silicon の Mac と x64 の Linux。ほかの環境では、`mise.toml` にある版の Go・TinyGo・picotool を自分で入れ、このあとのコマンドは `mise x --` を外して実行する。
+[mise](https://mise.jdx.dev/) で、ビルドを確かめている版の Go と [TinyGo](https://tinygo.org/)、書き込みに使う [picotool](https://github.com/raspberrypi/picotool)、検査に使う actionlint・zizmor・shellcheck・shfmt が入る。対応しているのは Apple Silicon の Mac と x64 の Linux。ほかの環境では、`mise.toml` にある版の Go・TinyGo・picotool を自分で入れ、このあとのコマンドは `mise x --` を外して実行する。
 
 ```sh
 mise trust
@@ -75,6 +75,14 @@ python3 tools/video2anim.py INPUT.mp4 images/anim.bin
 ```
 
 切り抜く範囲や背景色は元の動画に合わせた値が既定なので、別の動画では `--crop` や `--bg` を指定する。
+
+## 検査
+
+CI で見ている workflow とシェルスクリプトの検査を手元で流す。
+
+```sh
+mise x -- make actionlint zizmor shellcheck sh-fmt-check
+```
 
 ## ライセンス
 
