@@ -18,7 +18,17 @@ mise x -- make build
 
 ## 書き込み
 
-BOOTSEL モードで PC につなぐと現れるドライブに、`out/gocon2026badge.uf2` をコピーする。
+バッジを PC につなぎ、ビルドして [picotool](https://github.com/raspberrypi/picotool) で書き込む。
+
+```sh
+mise x -- make flash
+```
+
+このファームウェアが動いていれば、つないだまま自動で BOOTSEL に切り替わる。切り替わらないときは、BOOTSEL ボタンを押しながらつなぎ直して、もう一度実行する。
+
+ほかの Raspberry Pi 系の基板（Pico など）は外しておく。複数あると中止し、別の基板だけがつながっているとそちらに書き込む。
+
+手で書き込むなら、BOOTSEL で現れる `RPI-RP2` ドライブに `out/gocon2026badge.uf2` をコピーする。
 
 ## 画像の作り直し
 

@@ -35,3 +35,13 @@ jobs:
           name: gocon2026badge
           path: out/gocon2026badge.uf2
           if-no-files-found: error
+
+  flash-test:
+    name: Test flash script
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh scripts/flash_test.sh
