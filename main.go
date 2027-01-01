@@ -118,10 +118,8 @@ func run() error {
 	ticker := time.Tick(time.Second / 60)
 	cnt := 0
 	screen := screenBadge
-	var btnHold [6]int // 押しっぱなしの継続ポーリング回数 (0 = 離している)
+	var btnHeld [6]bool // 前回のポーリングで押されていたか
 	btnLabels := [6]string{"A", "B", "R", "U", "L", "D"}
-	// U/D はこの回数 (66.7ms x 6 ≈ 400ms) 以上の長押しでオートリピート
-	const btnRepeatDelay = 6
 
 	// バッジ画面へ戻る
 	toBadge := func() error {
@@ -168,15 +166,9 @@ func run() error {
 				// ボタンの物理対応 (実機で確認済み):
 				// 0=A, 1=B, 2=R, 3=U, 4=L, 5=D
 				for i, b := range buttons {
-					if !b.Get() {
-						btnHold[i]++
-					} else {
-						btnHold[i] = 0
-						continue
-					}
-					// 押した瞬間に 1 回、U/D は長押しでオートリピート (約 15Hz)
-					fire := btnHold[i] == 1 ||
-						((i == 3 || i == 5) && btnHold[i] >= btnRepeatDelay)
+					pressed := !b.Get()
+					fire := pressed && !btnHeld[i]
+					btnHeld[i] = pressed
 					if !fire {
 						continue
 					}
