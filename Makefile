@@ -21,9 +21,15 @@ nametag:
 image:
 	go run ./cmd/png2rgb565 -in $(call shquote,IN) -out $(call shquote,OUT)
 
+# cmd のほかは、足したパッケージが漏れないよう .go のあるディレクトリをすべて TinyGo 向けとして見る。
+# ./... は、ドライバーが out に書き出す .go まで拾うので使えない
 lint: $(DRIVER)
-	GOPACKAGESDRIVER='$(CURDIR)/$(DRIVER)' TINYGO_TARGET=./waveshare-rp2040-zero-2m.json \
-		TINYGO_PACKAGES_DRIVER_CACHE='$(CURDIR)/out/cache/tinygo-packages-driver' golangci-lint run .
+	@files=$$(git -c core.quotePath=false ls-files -co --exclude-per-directory=.gitignore -- '*.go' ':!cmd/') && \
+	[ -n "$$files" ] && \
+	dirs=$$(printf '%s\n' "$$files" | awk '{ sub("/?[^/]*$$", ""); if (!seen[$$0]++) print "./" $$0 }') || \
+	{ echo '検査する .go の一覧が取れないか、1 つもない' >&2; exit 1; }; \
+	set -x; GOPACKAGESDRIVER='$(CURDIR)/$(DRIVER)' TINYGO_TARGET=./waveshare-rp2040-zero-2m.json \
+		TINYGO_PACKAGES_DRIVER_CACHE='$(CURDIR)/out/cache/tinygo-packages-driver' golangci-lint run $$dirs
 	golangci-lint run ./cmd/...
 
 fmt:
