@@ -6,10 +6,12 @@ Go Conference 2026 バッジ（RP2040、240x240 の ST7789 液晶、WS2812B の 
 
 ## ビルド
 
-Go と [TinyGo](https://tinygo.org/) が要る。TinyGo 0.42.0 と Go 1.27.5 でビルドを確かめている。
+[mise](https://mise.jdx.dev/) で、ビルドを確かめている版の Go と [TinyGo](https://tinygo.org/) が入る。
 
 ```sh
-make build
+mise trust
+mise install
+mise x -- make build
 ```
 
 `out/gocon2026badge.uf2` ができる。
