@@ -7,6 +7,10 @@ min_version = "2026.11.15"
 go = "1.27"
 tinygo = "0.42.0"
 golangci-lint = "2.16.0"
+actionlint = "1.7.12"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+zizmor = "1.33.1"
 
 # make flash で使う。mise のレジストリにないので Raspberry Pi 公式のビルド済みを取る
 [tools."github:raspberrypi/pico-sdk-tools"]

@@ -36,3 +36,38 @@ fmt-check:
 # 型情報の形式は Go の版に依存するので、mise.toml・mise.lock で版が変わったら作り直す
 $(DRIVER): Makefile mise.toml mise.lock
 	GOBIN='$(CURDIR)/out/tools' go install github.com/tamachi-go/kandogo/tools/tinygo-packages-driver@$(DRIVER_VERSION)
+
+.PHONY: actionlint zizmor shellcheck sh-fmt-check
+
+# 検査を弱められる環境変数は引き継がない
+unexport SHELLCHECK_OPTS ZIZMOR_CONFIG
+
+# $(1) のコマンドに .sh をすべて渡す。$(2) は足す pathspec。
+# git add の前のファイルも見る。個人の git の ignore で結果が変わらないよう、.gitignore だけを効かせる。
+# 空白を含む名前を割らないよう、改行だけで区切る
+define lint_sh
+@files=$$(git -c core.quotePath=false ls-files -co --exclude-per-directory=.gitignore -- '*.sh' $(2)) && \
+[ -n "$$files" ] || { echo '検査する .sh の一覧が取れないか、1 つもない' >&2; exit 1; }; \
+IFS=$$(printf '\n_'); IFS=$${IFS%_}; \
+set -fx; $(1) -- $$files
+endef
+
+# actionlint は shellcheck が見つからないと、黙って run: の中を見ない。
+# pyflakes は mise で入れていないので、手元にあっても使わせない
+actionlint:
+	@command -v shellcheck >/dev/null || { echo 'shellcheck が見つからない' >&2; exit 1; }
+	actionlint -pyflakes=
+
+# --offline が無いと、環境変数にトークンがあるときだけ GitHub に問い合わせ、手元と CI で結果が変わる。
+# --collect=all が無いと、個人の git の ignore に当たる workflow を黙って飛ばす
+zizmor:
+	zizmor --offline --no-progress --strict-collection --collect=all --no-config .github
+
+# gen-nametag.sh は zsh で、shellcheck が対応していない（SC1071）。
+# ホームの .shellcheckrc で結果が変わらないよう --norc を付ける
+shellcheck:
+	$(call lint_sh,shellcheck --norc,':!gen-nametag.sh')
+
+# -i を渡すと、上の階層の .editorconfig を読まない。0 はタブ
+sh-fmt-check:
+	$(call lint_sh,shfmt -i 0 -d)
