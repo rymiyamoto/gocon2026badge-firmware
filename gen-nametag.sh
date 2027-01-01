@@ -7,7 +7,7 @@ github_id=${3:-}
 
 if [[ -z "$name" || -z "$x_id" || -z "$github_id" ]]; then
 	print -u2 "usage: $0 NAME X_ID GITHUB_ID"
-	print -u2 "example: $0 'さご' '@sago35tk' 'sago35'"
+	print -u2 "example: $0 '名前' '@x_id' 'github_id'"
 	exit 2
 fi
 

@@ -27,10 +27,16 @@ BOOTSEL モードで PC につなぐと現れるドライブに、`out/gocon2026
 [ImageMagick](https://imagemagick.org/)（`magick` コマンド）と zsh が要る。
 
 ```sh
-make nametag NAME='さご' X='@sago35tk' GITHUB='sago35'
+make nametag NAME='名前' X='@x_id' GITHUB='github_id'
 ```
 
-`nametag.png` と `images/nametag.rgb565` を上書きする。今入っている `nametag.png` はこのスクリプトで作ったものではないので、自分で用意した画像を使うなら次の `make image` で変換する。フォントの既定は macOS のもので、`NAMETAG_FONT` と `NAMETAG_MONO_FONT` にフォントファイルのパスを渡すと変えられる。
+`nametag.png` と `images/nametag.rgb565` を上書きする。今入っている `nametag.png` はこのスクリプトで作ったものではない。フォントの既定は macOS のもので、`NAMETAG_FONT` と `NAMETAG_MONO_FONT` にフォントファイルのパスを渡すと変えられる。
+
+自分で用意した 240x240 の PNG を使うなら、`nametag.png` に置いて変換する。
+
+```sh
+make image IN=nametag.png OUT=images/nametag.rgb565
+```
 
 ### そのほかの画像
 
