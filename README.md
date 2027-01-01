@@ -16,7 +16,15 @@ make build
 
 ## 書き込み
 
-BOOTSEL モードで PC につなぐと現れるドライブに、`out/gocon2026badge.uf2` をコピーする。
+バッジの BOOTSEL ボタンを押しながら PC につなぎ、`RPI-RP2` というドライブが現れたら実行する。
+
+```sh
+make flash
+```
+
+ビルドしてから書き込む。ドライブが見つからないと、20 秒ほど待ってから `unable to locate any volume: [RPI-RP2]` で失敗する。
+
+手で書き込むなら、`make build` でできた `out/gocon2026badge.uf2` をこのドライブにコピーする。
 
 ## 画像の作り直し
 
