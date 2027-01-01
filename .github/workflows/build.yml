@@ -1,15 +1,10 @@
 name: Build
 
+# main の必須チェック。paths で絞ると、動かなかった PR が待ちのまま止まる
 on:
   pull_request:
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE.txt'
   push:
     branches: [main]
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE.txt'
 
 permissions:
   contents: read

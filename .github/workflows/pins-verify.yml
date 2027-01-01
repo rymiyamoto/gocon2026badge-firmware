@@ -1,13 +1,10 @@
 name: Pins verify
 
+# main の必須チェック。paths で絞ると、動かなかった PR が待ちのまま止まる
 on:
   pull_request:
-    paths:
-      - '.github/workflows/**'
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/**'
 
 permissions:
   contents: read
