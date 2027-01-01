@@ -1,0 +1,41 @@
+name: Lint
+
+# main の必須チェック。paths で絞ると、動かなかった PR が待ちのまま止まる
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # go.mod の go 行が新しくても、mise.lock と違うバージョンの Go を取りに行かせない
+  GOTOOLCHAIN: local
+
+jobs:
+  format:
+    name: Go format
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh .github/scripts/mise-install.sh
+      - run: make fmt-check
+
+  lint:
+    name: Go lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh .github/scripts/mise-install.sh
+      - run: make lint
