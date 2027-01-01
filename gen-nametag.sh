@@ -26,7 +26,7 @@ magick -size 240x240 canvas:white \
 	-fill '#00ADD8' -draw 'rectangle 0,232 239,239' \
 	"$out_png"
 
-go run ./gocon2026badge/firmware/cmd/png2rgb565 -in "$out_png" -out "$out_raw"
+go run -C "$script_dir" ./cmd/png2rgb565 -in "$out_png" -out "$out_raw"
 
 print "generated $out_png"
 print "generated $out_raw"
