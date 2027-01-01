@@ -53,6 +53,7 @@ else
 	fi
 fi
 
+on_count_error="書き込みは中止しました。"
 bootsel_count
 if [ -n "$port" ] && [ "$count" != error ]; then
 	[ "$count" = 0 ] ||
@@ -60,6 +61,7 @@ if [ -n "$port" ] && [ "$count" != error ]; then
 	# TinyGo のファームは 1200 baud で開かれると BOOTSEL に切り替わる。-F は GNU、-f は BSD の stty
 	stty -F "$port" 1200 2>/dev/null || stty -f "$port" 1200 2>/dev/null ||
 		die "$port を 1200 baud で開けません。$bootsel_hint"
+	on_count_error="バッジが BOOTSEL のまま残っていることがあります。原因を直し、PORT を付けずにもう一度実行すれば書き込めます。"
 	# 切り替わる途中は数えられないことがあるので、error でも待つ
 	tries=20
 	while [ "$tries" -gt 0 ]; do
@@ -76,7 +78,7 @@ case $count in
 many) die "BOOTSEL の基板が複数あります。バッジ以外を外して、もう一度実行してください。" ;;
 *)
 	printf '%s\n' "$out" >&2
-	die "picotool info が失敗し（終了コード ${status}）、BOOTSEL の基板を数えられません。書き込みは中止しました。"
+	die "picotool info が失敗し（終了コード ${status}）、BOOTSEL の基板を数えられません。$on_count_error"
 	;;
 esac
 
