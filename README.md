@@ -6,7 +6,7 @@ Go Conference 2026 バッジ（RP2040、240x240 の ST7789 液晶、WS2812B の 
 
 ## ビルド
 
-[mise](https://mise.jdx.dev/) で、ビルドを確かめている版の Go と [TinyGo](https://tinygo.org/) が入る。対応しているのは Apple Silicon の Mac と x64 の Linux。ほかの環境では、`mise.toml` にある版の Go と TinyGo を自分で入れて `make build` する。
+[mise](https://mise.jdx.dev/) で、ビルドを確かめている版の Go と [TinyGo](https://tinygo.org/)、書き込みに使う [picotool](https://github.com/raspberrypi/picotool) が入る。対応しているのは Apple Silicon の Mac と x64 の Linux。ほかの環境では、`mise.toml` にある版の Go・TinyGo・picotool を自分で入れ、このあとのコマンドは `mise x --` を外して実行する。
 
 ```sh
 mise trust
@@ -32,14 +32,14 @@ mise x -- make flash
 
 ## 画像の作り直し
 
-作り直したら `make build` でファームウェアに焼き込む。
+作り直したら `mise x -- make build` でファームウェアに焼き込む。
 
 ### 名札
 
 [ImageMagick](https://imagemagick.org/)（`magick` コマンド）と zsh が要る。
 
 ```sh
-make nametag NAME='名前' X='@x_id' GITHUB='github_id'
+mise x -- make nametag NAME='名前' X='@x_id' GITHUB='github_id'
 ```
 
 `nametag.png` と `images/nametag.rgb565` を上書きする。今入っている `nametag.png` はこのスクリプトで作ったものではない。フォントの既定は macOS のもので、`NAMETAG_FONT` と `NAMETAG_MONO_FONT` にフォントファイルのパスを渡すと変えられる。
@@ -47,7 +47,7 @@ make nametag NAME='名前' X='@x_id' GITHUB='github_id'
 自分で用意した 240x240 の PNG を使うなら、`nametag.png` に置いて変換する。
 
 ```sh
-make image IN=nametag.png OUT=images/nametag.rgb565
+mise x -- make image IN=nametag.png OUT=images/nametag.rgb565
 ```
 
 ### そのほかの画像
@@ -55,7 +55,7 @@ make image IN=nametag.png OUT=images/nametag.rgb565
 240x240 の PNG を、ファームウェアに焼き込む形式に変換する。
 
 ```sh
-make image IN=qrcode.png OUT=images/qrcode.rgb565
+mise x -- make image IN=qrcode.png OUT=images/qrcode.rgb565
 ```
 
 ### アニメーション
