@@ -74,5 +74,4 @@ python3 tools/video2anim.py INPUT.mp4 images/anim.bin
 
 Go の Gopher は [Renee French](http://reneefrench.blogspot.com) が作ったキャラクターで、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) で[公開されている](https://go.dev/brand)。次の素材は Gopher を描いたもの。
 
-- `images.go` の `gopher565`
 - `tamachi.png` と `images/tamachi.rgb565`
