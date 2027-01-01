@@ -32,7 +32,9 @@ mise x -- make flash
 mise x -- make flash PORT=<シリアルポート>
 ```
 
-Linux では、picotool の udev ルール（[60-picotool.rules](https://github.com/raspberrypi/picotool/blob/master/udev/60-picotool.rules)）と、シリアルポートを開く権限（Debian / Ubuntu なら `dialout` グループ）が要る。Linux の実機では確かめていない。
+`PORT` を付けても切り替わらないときは、ほかの基板を外し、BOOTSEL ボタンを押しながらバッジをつなぎ直して、`PORT` を付けずに実行する。
+
+Linux では、libusb-1.0（Debian / Ubuntu なら `libusb-1.0-0` パッケージ）、picotool の udev ルール（[60-picotool.rules](https://github.com/raspberrypi/picotool/blob/master/udev/60-picotool.rules)）と、シリアルポートを開く権限（Debian / Ubuntu なら `dialout` グループ）が要る。Linux の実機では確かめていない。
 
 手で書き込むなら、BOOTSEL で現れる `RPI-RP2` ドライブに `out/gocon2026badge.uf2` をコピーする。
 
