@@ -26,7 +26,7 @@ func initBadgeLEDs() {
 
 var ledPhase = 0
 
-// ledBreathe はタイムテーブル画面用。Go ブルーで全体がゆっくり明滅する
+// 名札・QR コードなどの静止画の画面用。Go ブルーで全体がゆっくり明滅する
 // (yOffsets を流用した疑似サイン波、周期 ≈ 2.1 秒)
 func ledBreathe() {
 	ledPhase++
@@ -35,20 +35,6 @@ func ledBreathe() {
 	bl := uint8(b)
 	for i := range ledBuffer {
 		ledBuffer[i] = toGGRRBBAA(g, 0, bl, 0xFF)
-	}
-}
-
-// ledTwinkle はデモ画面用。ランダムな LED がきらめいて減衰していく
-func ledTwinkle() {
-	for i := range ledBuffer {
-		v := ledBuffer[i]
-		g := uint8(v>>24) * 3 / 4
-		r := uint8(v>>16) * 3 / 4
-		b := uint8(v>>8) * 3 / 4
-		ledBuffer[i] = toGGRRBBAA(g, r, b, 0xFF)
-	}
-	if bkRnd()%3 == 0 {
-		ledBuffer[bkRnd()%NumLEDs] = toGGRRBBAA(0x14, 0x14, 0x1C, 0xFF)
 	}
 }
 
