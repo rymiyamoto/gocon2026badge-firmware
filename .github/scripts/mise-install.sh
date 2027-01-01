@@ -24,10 +24,17 @@ mise=$RUNNER_TEMP/mise/bin/mise
 
 "$mise" install "$@"
 for tool in "$@"; do
-	# bin-paths は入っていないツールを黙って飛ばして 0 で終わる。そのままだと runner に元からある版で進む
+	# bin-paths は入っていないツールを黙って飛ばして 0 で終わり、返したパスの中身も確かめない。
+	# そのままだと runner に元からある版で進む。渡すツールは実行ファイルも同じ名前のものに限る
 	paths=$("$mise" bin-paths "$tool")
-	[ -n "$paths" ] || {
-		echo "$tool の PATH を mise から取れない" >&2
+	found=
+	while IFS= read -r dir; do
+		if [ -f "$dir/$tool" ] && [ -x "$dir/$tool" ]; then found=1; fi
+	done <<-EOF
+		$paths
+	EOF
+	[ -n "$found" ] || {
+		echo "$tool の実行ファイルが mise の入れた先にない: ${paths:-パスが空}" >&2
 		exit 1
 	}
 	printf '%s\n' "$paths" >>"$GITHUB_PATH"
