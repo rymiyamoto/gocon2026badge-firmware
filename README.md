@@ -6,7 +6,7 @@ Go Conference 2026 バッジ（RP2040、240x240 の ST7789 液晶、WS2812B の 
 
 ## ビルド
 
-[mise](https://mise.jdx.dev/) で、ビルドを確かめている版の Go と [TinyGo](https://tinygo.org/)、書き込みに使う [picotool](https://github.com/raspberrypi/picotool)、検査に使う actionlint・zizmor・shellcheck・shfmt が入る。対応しているのは Apple Silicon の Mac と x64 の Linux。ほかの環境では、`mise.toml` にある版の Go・TinyGo・picotool を自分で入れ、このあとのコマンドは `mise x --` を外して実行する。
+[mise](https://mise.jdx.dev/) で、ビルドを確かめている版の Go と [TinyGo](https://tinygo.org/)、書き込みに使う [picotool](https://github.com/raspberrypi/picotool)、検査に使う golangci-lint・actionlint・zizmor・shellcheck・shfmt が入る。対応しているのは Apple Silicon の Mac と x64 の Linux。ほかの環境では、`mise.toml` にある版の Go・TinyGo・picotool を自分で入れ、このあとのコマンドは `mise x --` を外して実行する。
 
 ```sh
 mise trust
@@ -15,8 +15,6 @@ mise x -- make build
 ```
 
 `out/gocon2026badge.uf2` ができる。
-
-Go のコードは `mise x -- make fmt` で整形し、`mise x -- make lint` で検査する（golangci-lint）。CI でも同じ検査を流す。
 
 ## 書き込み
 
@@ -80,9 +78,10 @@ python3 tools/video2anim.py INPUT.mp4 images/anim.bin
 
 ## 検査
 
-CI で見ている workflow とシェルスクリプトの検査を手元で流す。
+CI で見ている Go・workflow・シェルスクリプトの検査を手元で流す。Go のコードは `mise x -- make fmt` で整形する。
 
 ```sh
+mise x -- make fmt-check lint
 mise x -- make actionlint zizmor shellcheck sh-fmt-check
 ```
 
