@@ -39,6 +39,7 @@ linters:
       require-explanation: true
       require-specific: true
     revive:
+      enable-default-rules: true # rules を書くと、既定のルールが外れるため
       rules:
         - name: package-comments # コードから読んで自明なことは書かない
           disabled: true
