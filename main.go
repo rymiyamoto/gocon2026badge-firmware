@@ -16,7 +16,7 @@ import (
 
 func main() {
 	err := run()
-	for err != nil {
+	for {
 		println(err)
 		time.Sleep(1 * time.Second)
 	}
@@ -39,7 +39,11 @@ const (
 )
 
 func writeColors(s pio.StateMachine, ws *piolib.WS2812B, colors []uint32) {
-	ws.WriteRaw(colors)
+	// LED の更新に失敗しても、画面とボタンは動かし続ける
+	err := ws.WriteRaw(colors)
+	if err != nil {
+		println("write leds:", err.Error())
+	}
 }
 
 const (
@@ -47,14 +51,18 @@ const (
 	black = 0x000000FF
 )
 
+// 戻るのはエラーのときだけ
 func run() error {
-	machine.SPI1.Configure(machine.SPIConfig{
+	err := machine.SPI1.Configure(machine.SPIConfig{
 		Frequency: 64000000,
 		Mode:      0,
 		SCK:       machine.GPIO10,
 		SDO:       machine.GPIO11,
 		SDI:       machine.GPIO12, // 一旦ダミーで設定する
 	})
+	if err != nil {
+		return err
+	}
 
 	// CS はラッパーが転送単位で制御する (非同期 DMA 転送中は Low を保持する必要が
 	// あるため、ドライバには NoPin を渡す)
@@ -72,12 +80,15 @@ func run() error {
 
 	// Clear the screen to white
 	display.FillScreen(color.RGBA{0x00, 0x00, 0x00, 0xFF})
-	display.SetRotation(st7789.ROTATION_90)
+	err = display.SetRotation(st7789.ROTATION_90)
+	if err != nil {
+		return err
+	}
 
 	tinyfont.WriteLine(&display, &freesans.Bold12pt7b, 00, 50, "Hello", color.RGBA{R: 255, G: 255, B: 0, A: 255})
 	tinyfont.WriteLine(&display, &freesans.Bold12pt7b, 00, 80, "Gophers!", color.RGBA{R: 255, G: 0, B: 255, A: 255})
 
-	err := drawImage(display)
+	err = drawImage(display)
 	if err != nil {
 		return err
 	}
@@ -349,8 +360,6 @@ func run() error {
 
 		cnt++
 	}
-
-	return nil
 }
 
 func rotate(right bool) [NumLEDs]uint32 {
@@ -432,6 +441,5 @@ func drawImage(display st7789.Device) error {
 	}
 
 	// DrawBitmap 内の最後のフレーム転送は DMA にキックして即座に戻る
-	display.DrawBitmap(0, 0, pixelBuf)
-	return nil
+	return display.DrawBitmap(0, 0, pixelBuf)
 }
