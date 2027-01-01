@@ -45,10 +45,10 @@
     },
     {
       "customType": "regex",
-      "description": "make lint で使うドライバー。タグが無いので、擬似バージョンで最新のコミットに上げる",
+      "description": "make lint で使うドライバー",
       "managerFilePatterns": ["/^Makefile$/"],
       "matchStrings": ["(?m)^DRIVER_VERSION := (?<currentValue>\\S+)$"],
-      "depNameTemplate": "github.com/tamachi-go/kandogo/tools/tinygo-packages-driver",
+      "depNameTemplate": "github.com/tamachi-go/tinygo-packages-driver",
       "datasourceTemplate": "go"
     }
   ],

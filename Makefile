@@ -1,9 +1,9 @@
 .PHONY: build flash nametag image lint fmt fmt-check
 
 # machine などは普通の Go ではコンパイルできないので、golangci-lint にはこのドライバーで型情報を渡す
-# タグが無いモジュールなので擬似バージョンで指す
-DRIVER_VERSION := v0.0.0-20270101041303-400a2d5554af
-DRIVER         := out/tools/tinygo-packages-driver
+# パスに版を入れて、版を上げたら作り直されるようにする
+DRIVER_VERSION := v0.1.0
+DRIVER         := out/tools/$(DRIVER_VERSION)/tinygo-packages-driver
 
 # 値の ' と $ を、シェルと make に解釈させずに渡す
 shquote = '$(subst ','\'',$(value $(1)))'
@@ -33,9 +33,10 @@ fmt:
 fmt-check:
 	golangci-lint fmt --diff
 
-# 型情報の形式は Go の版に依存するので、mise.toml・mise.lock で版が変わったら作り直す
-$(DRIVER): Makefile mise.toml mise.lock
-	GOBIN='$(CURDIR)/out/tools' go install github.com/tamachi-go/kandogo/tools/tinygo-packages-driver@$(DRIVER_VERSION)
+# 古い Go で作ったドライバーは、新しい Go の標準ライブラリを構文解析できないことがある。
+# Go の版は mise.toml と mise.lock で決まるので、変わったら作り直す
+$(DRIVER): mise.toml mise.lock
+	GOBIN='$(CURDIR)/$(@D)' go install github.com/tamachi-go/tinygo-packages-driver@$(DRIVER_VERSION)
 
 .PHONY: actionlint zizmor shellcheck sh-fmt-check
 
