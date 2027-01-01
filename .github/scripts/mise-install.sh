@@ -3,7 +3,7 @@
 # linux-x64 専用で、リポジトリの最上位で実行する
 set -eu
 
-# sha256 は linux-x64.tar.gz のもの
+# Renovate がこの 2 行をまとめて上げる（renovate.json の customManagers）。sha256 は linux-x64.tar.gz のもの
 version=v2026.12.14
 sha256=96d3df4db1da424866732d9b0c1b7341b9ecc7b8e683268b301369e7bd8321a3
 
