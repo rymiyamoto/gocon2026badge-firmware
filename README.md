@@ -16,6 +16,8 @@ mise x -- make build
 
 `out/gocon2026badge.uf2` ができる。
 
+Go のコードは `mise x -- make fmt` で整形し、`mise x -- make lint` で検査する（golangci-lint）。CI でも同じ検査を流す。
+
 ## 書き込み
 
 バッジを PC につなぎ、ビルドして picotool で書き込む。

@@ -42,6 +42,14 @@
       "matchStrings": ["(?m)^version=(?<currentValue>\\S+)\\nsha256=(?<currentDigest>[0-9a-f]{64})$"],
       "depNameTemplate": "jdx/mise",
       "datasourceTemplate": "github-release-attachments"
+    },
+    {
+      "customType": "regex",
+      "description": "make lint で使うドライバー。タグが無いので、擬似バージョンで最新のコミットに上げる",
+      "managerFilePatterns": ["/^Makefile$/"],
+      "matchStrings": ["(?m)^DRIVER_VERSION := (?<currentValue>\\S+)$"],
+      "depNameTemplate": "github.com/tamachi-go/kandogo/tools/tinygo-packages-driver",
+      "datasourceTemplate": "go"
     }
   ],
   "packageRules": [

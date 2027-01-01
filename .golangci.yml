@@ -1,0 +1,75 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  # 基本は全部有効にして、合わないものだけ理由付きで外す
+  default: all
+  disable:
+    # 画面の状態遷移と描画をメインループに並べた作りで、しきい値を満たすには run などの作り直しが要る
+    - cyclop
+    - funlen
+    - gocognit
+    - gocyclo
+    - maintidx
+    - nestif
+    - depguard # 許可リストなしでは全 import がエラーになるので、依存は go.mod のレビューで見る
+    - err113 # 呼び出し側が区別しないエラーまで sentinel にさせる（Google Go Style Guide と合わない）
+    - exhaustruct # 非推奨（exhaustruct_v5 に置き換え）
+    - exhaustruct_v5 # ゼロ値で済むフィールドまで書かせる（ゼロ値を活かすのが Go の流儀）
+    - gochecknoglobals # 描画バッファや画面の状態は、ヒープを使わないようパッケージ変数に静的に置く
+    - godot # コメントは日本語で、行末に「.」を付けない
+    - gomodguard # 非推奨（gomodguard_v2 に置き換え）
+    - mnd # 座標・色・時間の値がほとんどで、名前を付けても読みやすくならない
+    - nlreturn # 空行の好みで、gofmt にも Google Go Style Guide にもない規則
+    - noinlineerr # `if err := f(); err != nil` は Google Go Style Guide が勧める書き方
+    - nonamedreturns # Google Go Style Guide は説明のための名前付き戻り値を認めている
+    - varnamelen # Google Go Style Guide は狭いスコープでの短い名前を勧めている
+    - wrapcheck # ドライバーのエラーは main がシリアルに出すだけで、包んでも使い道がない
+    - wsl # 非推奨（wsl_v5 に置き換え）
+    - wsl_v5 # 空行の好みで、gofmt にも Google Go Style Guide にもない規則
+  settings:
+    gosec:
+      excludes:
+        - G103 # DMA のレジスタにアドレスを渡すのに unsafe が要る
+        - G115 # 変換するのは、画素の上位・下位バイトへの分割と、範囲の決まった座標・輝度・長さだけ
+        - G306 # 書き出す画像はコミットするものなので、ほかのファイルと同じ 0644 でよい
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: package-comments # コードから読んで自明なことは書かない
+          disabled: true
+  exclusions:
+    rules:
+      # シリアルへの出力は println で行う（fmt はバイナリが大きくなる）
+      - path: ^main\.go$
+        linters:
+          - forbidigo
+        text: "`println`"
+      # レジスタの名前は RP2040 のデータシートに合わせる
+      - path: ^spidma\.go$
+        linters:
+          - revive
+        text: ALL_CAPS
+      # 引数は LED に送る 0xGGRRBBAA の並びに合わせる
+      - path: ^main\.go$
+        linters:
+          - unparam
+        text: toGGRRBBAA
+
+issues:
+  # 既定では同じ指摘が 3 件までしか出ない
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/rymiyamoto/gocon2026badge-firmware

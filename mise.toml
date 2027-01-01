@@ -6,6 +6,7 @@ min_version = "2026.11.15"
 # TinyGo が受け付ける系列にする
 go = "1.27"
 tinygo = "0.42.0"
+golangci-lint = "2.16.0"
 
 # make flash で使う。mise のレジストリにないので Raspberry Pi 公式のビルド済みを取る
 [tools."github:raspberrypi/pico-sdk-tools"]
