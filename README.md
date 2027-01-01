@@ -2,7 +2,7 @@
 
 Go Conference 2026 バッジ（RP2040、240x240 の ST7789 液晶、WS2812B の LED 16 個）のファームウェア。TinyGo で書いている。
 
-[sago35/keyboards の gocon2026badge ブランチ](https://github.com/sago35/keyboards/tree/gocon2026badge) からの派生で、ファームウェアの部分だけを履歴つきで切り出した。基板データは元のリポジトリにある。
+[sago35/keyboards の gocon2026badge](https://github.com/sago35/keyboards/tree/main/gocon2026badge) からの派生で、ファームウェアの部分だけを履歴つきで切り出した。基板データとビルドガイドは元のリポジトリにある。
 
 ## ビルド
 
