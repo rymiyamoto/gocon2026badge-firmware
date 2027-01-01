@@ -17,6 +17,9 @@ die() {
 	exit 1
 }
 
+# 切り替えたあとで load が失敗すると、バッジが BOOTSEL のまま残る
+[ -s "$uf2" ] || die "$uf2 がないか、空です。ビルドし直してください。"
+
 # 下の bootsel_count で失敗すると、ほかの原因と見分けにくい
 command -v picotool >/dev/null 2>&1 ||
 	die "picotool が見つかりません。mise install で入れて、mise x -- make flash で実行してください。"

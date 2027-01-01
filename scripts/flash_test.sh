@@ -9,6 +9,8 @@ sh=$(command -v sh)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/bin" "$work/nopicotool"
+echo uf2 >"$work/fw.uf2"
+: >"$work/empty.uf2"
 
 # PATH をここだけにして、つながっている実機に本物のコマンドが届かないようにする
 for cmd in awk cat grep paste tr; do
@@ -76,12 +78,14 @@ done
 
 failed=0
 # 指定の - は引数なし、empty は空の引数。切替と書込の - は、しないこと。
-# 文言は出力に含まれるもので、別の理由で止まったのに通るのを防ぐ
-while IFS='|' read -r name arg PORTS BEFORE AFTER STTY LOAD want_exit want_stty want_load want_msg; do
+# 文言は出力に含まれるもので、別の理由で止まったのに通るのを防ぐ。
+# uf2 は省くと fw.uf2
+while IFS='|' read -r name arg PORTS BEFORE AFTER STTY LOAD want_exit want_stty want_load want_msg uf2; do
 	case $name in '' | '#'*) continue ;; esac
 	rm -f "$work/switched"
 	: >"$work/log"
-	set -- fw.uf2
+	uf2=$work/${uf2:-fw.uf2}
+	set -- "$uf2"
 	case $arg in
 	-) ;;
 	empty) set -- "$@" '' ;;
@@ -94,7 +98,7 @@ while IFS='|' read -r name arg PORTS BEFORE AFTER STTY LOAD want_exit want_stty 
 		"$sh" "$flash" "$@" >"$work/out" 2>&1 </dev/null || got=$?
 	want=$(
 		[ "$want_stty" = - ] || echo "stty $want_stty 1200"
-		[ "$want_load" = - ] || echo "picotool load -v -x fw.uf2"
+		[ "$want_load" = - ] || echo "picotool load -v -x $uf2"
 	)
 	if [ "$got" = "$want_exit" ] && [ "$(grep -v '^picotool info$' "$work/log" || :)" = "$want" ] &&
 		{ [ -z "$want_msg" ] || grep -qF -- "$want_msg" "$work/out"; }; then
@@ -105,7 +109,7 @@ while IFS='|' read -r name arg PORTS BEFORE AFTER STTY LOAD want_exit want_stty 
 		cat "$work/log" "$work/out"
 	fi
 done <<'EOF'
-# 名前|指定|ポート|BOOTSEL|切替後の BOOTSEL|stty|load|終了コード|切替|書込|文言
+# 名前|指定|ポート|BOOTSEL|切替後の BOOTSEL|stty|load|終了コード|切替|書込|文言|uf2
 ポート 0・BOOTSEL 0|-|0|0|0|-f|0|1|-|-|見つかりません
 ポート 0・BOOTSEL 1|-|0|1|1|-f|0|0|-|load|
 ポート 0・BOOTSEL 複数|-|0|many|many|-f|0|1|-|-|基板が複数あります
