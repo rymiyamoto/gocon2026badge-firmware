@@ -22,7 +22,15 @@ image:
 # 検査を弱められる環境変数は引き継がない
 unexport SHELLCHECK_OPTS ZIZMOR_CONFIG
 
-SH_FILES = .github/scripts/*.sh scripts/*.sh
+# $(1) のコマンドに .sh をすべて渡す。$(2) は足す pathspec。
+# git add の前のファイルも見る。個人の git の ignore で結果が変わらないよう、.gitignore だけを効かせる。
+# 空白を含む名前を割らないよう、改行だけで区切る
+define lint_sh
+@files=$$(git -c core.quotePath=false ls-files -co --exclude-per-directory=.gitignore -- '*.sh' $(2)) && \
+[ -n "$$files" ] || { echo '検査する .sh の一覧が取れないか、1 つもない' >&2; exit 1; }; \
+IFS=$$(printf '\n_'); IFS=$${IFS%_}; \
+set -fx; $(1) -- $$files
+endef
 
 # actionlint は shellcheck が見つからないと、黙って run: の中を見ない。
 # pyflakes は mise で入れていないので、手元にあっても使わせない
@@ -38,8 +46,8 @@ zizmor:
 # gen-nametag.sh は zsh で、shellcheck が対応していない（SC1071）。
 # ホームの .shellcheckrc で結果が変わらないよう --norc を付ける
 shellcheck:
-	shellcheck --norc -- $(SH_FILES)
+	$(call lint_sh,shellcheck --norc,':!gen-nametag.sh')
 
 # -i を渡すと、上の階層の .editorconfig を読まない。0 はタブ
 sh-fmt-check:
-	shfmt -i 0 -d -- $(SH_FILES) gen-nametag.sh
+	$(call lint_sh,shfmt -i 0 -d)
