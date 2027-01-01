@@ -106,8 +106,14 @@ func run() error {
 
 	wsPin := machine.GPIO9
 	// wsPin := machine.GPIO16
-	s, _ := pio.PIO0.ClaimStateMachine()
-	ws, _ := piolib.NewWS2812B(s, wsPin)
+	s, err := pio.PIO0.ClaimStateMachine()
+	if err != nil {
+		return err
+	}
+	ws, err := piolib.NewWS2812B(s, wsPin)
+	if err != nil {
+		return err
+	}
 	err = ws.EnableDMA(true)
 	if err != nil {
 		return err
