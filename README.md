@@ -1,0 +1,55 @@
+# gocon2026badge-firmware
+
+Go Conference 2026 バッジ（RP2040、240x240 の ST7789 液晶、WS2812B の LED 16 個）のファームウェア。TinyGo で書いている。
+
+[sago35/keyboards の gocon2026badge ブランチ](https://github.com/sago35/keyboards/tree/gocon2026badge) からの派生で、ファームウェアの部分だけを履歴つきで切り出した。基板データは元のリポジトリにある。
+
+## ビルド
+
+Go と [TinyGo](https://tinygo.org/) が要る。TinyGo 0.42.0 と Go 1.27.5 でビルドを確かめている。
+
+```sh
+make build
+```
+
+`out/gocon2026badge.uf2` ができる。
+
+## 書き込み
+
+BOOTSEL モードで PC につなぐと現れるドライブに、`out/gocon2026badge.uf2` をコピーする。
+
+## 画像の作り直し
+
+作り直したら `make build` でファームウェアに焼き込む。
+
+### 名札
+
+[ImageMagick](https://imagemagick.org/)（`magick` コマンド）と zsh が要る。
+
+```sh
+make nametag NAME='さご' X='@sago35tk' GITHUB='sago35'
+```
+
+`nametag.png` と `images/nametag.rgb565` を上書きする。今入っている `nametag.png` はこのスクリプトで作ったものではないので、自分で用意した画像を使うなら次の `make image` で変換する。フォントの既定は macOS のもので、`NAMETAG_FONT` と `NAMETAG_MONO_FONT` にフォントファイルのパスを渡すと変えられる。
+
+### そのほかの画像
+
+240x240 の PNG を、ファームウェアに焼き込む形式に変換する。
+
+```sh
+make image IN=qrcode.png OUT=images/qrcode.rgb565
+```
+
+### アニメーション
+
+ffmpeg と Python の Pillow が要る。元の動画はこのリポジトリに入っていない。
+
+```sh
+python3 tools/video2anim.py INPUT.mp4 images/anim.bin
+```
+
+切り抜く範囲や背景色は元の動画に合わせた値が既定なので、別の動画では `--crop` や `--bg` を指定する。
+
+## ライセンス
+
+[LICENSE.txt](LICENSE.txt)
