@@ -47,7 +47,7 @@ esac
 EOF
 cat >"$work/bin/tinygo" <<'EOF'
 echo "Port                 ID        Boards"
-# VID の照合が行頭に固定されていないと誤って一致する ID
+# VID の照合が ID の先頭に固定されていないと誤って一致する ID
 echo "/dev/other1          1234:2E8A"
 echo "/dev/other2          12E8A:0001"
 case $PORTS in
