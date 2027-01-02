@@ -25,7 +25,7 @@ mise=$RUNNER_TEMP/mise/bin/mise
 "$mise" install "$@"
 for tool in "$@"; do
 	# bin-paths は入っていないツールを黙って飛ばして 0 で終わり、返したパスの中身も確かめない。
-	# そのままだと runner に元からある版で進む。渡すツールは実行ファイルも同じ名前のものに限る
+	# そのままだと runner に元からあるバージョンで進む。渡すツールは実行ファイルも同じ名前のものに限る
 	paths=$("$mise" bin-paths "$tool")
 	found=
 	while IFS= read -r dir; do

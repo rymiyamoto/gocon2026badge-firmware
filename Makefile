@@ -22,7 +22,7 @@ image:
 	go run ./cmd/png2rgb565 -in $(call shquote,IN) -out $(call shquote,OUT)
 
 # cmd のほかは、足したパッケージが漏れないよう .go のあるディレクトリをすべて TinyGo 向けとして見る。
-# ./... は、ドライバーが out に書き出す .go まで拾うので使えない
+# ./... は、ドライバーが out に書き出す .go まで対象にするので使えない
 lint: $(DRIVER)
 	@files=$$(git -c core.quotePath=false ls-files -co --exclude-per-directory=.gitignore -- '*.go' ':!cmd/') && \
 	[ -n "$$files" ] && \
@@ -39,7 +39,7 @@ fmt-check:
 	golangci-lint fmt --diff
 
 # 古い Go で作ったドライバーは、新しい Go の標準ライブラリを構文解析できないことがある。
-# Go の版は mise.toml と mise.lock で決まるので、変わったら作り直す
+# Go のバージョンは mise.toml と mise.lock で決まるので、変わったら作り直す
 $(DRIVER): $(DRIVER_MOD)/go.mod $(DRIVER_MOD)/go.sum mise.toml mise.lock
 	GOBIN='$(CURDIR)/$(@D)' go -C $(DRIVER_MOD) install github.com/tamachi-go/tinygo-packages-driver
 

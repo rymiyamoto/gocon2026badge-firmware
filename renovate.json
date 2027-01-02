@@ -46,7 +46,7 @@
   ],
   "packageRules": [
     {
-      "description": "既定の versioning は 1.27 を 1.27.0 とみなし、1.27.x への更新を版が下がるものとして捨てる",
+      "description": "既定の versioning は 1.27 を 1.27.0 とみなし、1.27.x への更新をバージョンが下がるものとして捨てる",
       "matchManagers": ["mise"],
       "matchDepNames": ["go"],
       "versioning": "npm"
