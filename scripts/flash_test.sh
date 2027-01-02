@@ -47,7 +47,7 @@ esac
 EOF
 cat >"$work/bin/tinygo" <<'EOF'
 echo "Port                 ID        Boards"
-# VID の照合が行頭に固定されていないと拾ってしまう ID
+# VID の照合が ID の先頭に固定されていないと誤って一致する ID
 echo "/dev/other1          1234:2E8A"
 echo "/dev/other2          12E8A:0001"
 case $PORTS in
@@ -77,8 +77,8 @@ for cmd in "$work"/bin/*; do
 done
 
 failed=0
-# 指定の - は引数なし、empty は空の引数。切替と書込の - は、しないこと。
-# 文言は出力の終わりと照らし、空なら何も出ないこと。別の理由で止まったのに通るのと、余計な案内が付くのを防ぐ。
+# 指定の - は引数なし、empty は空の引数。切替と書込の - は、実行されないこと。
+# 文言は出力の末尾と照合し、空なら何も出ないことを確かめる。別の理由で止まったのに通るのと、余計な案内が付くのを防ぐ。
 # uf2 は省くと fw.uf2
 while IFS='|' read -r name arg PORTS BEFORE AFTER STTY LOAD want_exit want_stty want_load want_msg uf2; do
 	case $name in '' | '#'*) continue ;; esac

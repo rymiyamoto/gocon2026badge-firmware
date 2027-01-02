@@ -444,6 +444,6 @@ func drawImage(display st7789.Device) error {
 		return err
 	}
 
-	// DrawBitmap 内の最後のフレーム転送は DMA にキックして即座に戻る
+	// DrawBitmap 内の最後のフレーム転送は DMA をキックして即座に戻る
 	return display.DrawBitmap(0, 0, pixelBuf)
 }
